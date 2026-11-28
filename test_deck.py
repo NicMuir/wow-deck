@@ -68,13 +68,14 @@ for name, keys in pages.items():
         assert "mod:" not in k.get("macro", ""), f"{name} '{k['label']}' macro uses [mod:]"
 
 # AC9: the Elgato profile has every page, Home first, working page jumps, Windows hotkeys and images
-import json, tempfile, zipfile
+import io, json, tempfile, zipfile
 from pathlib import Path
 from deck import export_profile
 
 with tempfile.TemporaryDirectory() as tmp:
     export_profile(pages, Path(tmp) / "t.streamDeckProfile")
-    z = zipfile.ZipFile(Path(tmp) / "t.streamDeckProfile")
+    # read into memory: an open zip file would stop Windows from deleting the temp folder
+    z = zipfile.ZipFile(io.BytesIO((Path(tmp) / "t.streamDeckProfile").read_bytes()))
     files = set(z.namelist())
     read = lambda name: json.loads(z.read(name))
     assert "package.json" in files
