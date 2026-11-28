@@ -1,12 +1,21 @@
 from pynput.keyboard import Key
 
-from deck import Pager, load, parse
+from pynput.keyboard import KeyCode
 
-assert parse("1") == ([], "1")
-assert parse("M") == ([], "m")
+from deck import Pager, char_key, load, parse
+
+assert parse("1") == ([], char_key("1"))
+assert parse("M") == ([], char_key("m"))
 assert parse("space") == ([], Key.space)
 assert parse("ctrl+shift+f1") == ([Key.ctrl, Key.shift], Key.f1)
-assert parse("alt+shift+-") == ([Key.alt, Key.shift], "-")
+assert parse("ctrl+shift+-") == ([Key.ctrl, Key.shift], char_key("-"))
+
+# AC8: on Windows, chars become fixed virtual-key codes (real key presses on any layout)
+assert char_key("q", windows=True) == KeyCode.from_vk(0x51)
+assert char_key("1", windows=True) == KeyCode.from_vk(0x31)
+assert char_key("-", windows=True) == KeyCode.from_vk(0xBD)
+assert char_key("=", windows=True) == KeyCode.from_vk(0xBB)
+assert char_key("q", windows=False) == "q"
 
 pages = load()["pages"]
 

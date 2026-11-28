@@ -6,16 +6,17 @@
     deck.py --fetch-icons  download missing spell icons from Wowhead into icons/
 """
 import io
+import os
 import re
 import sys
-import threading
+import time
 import tomllib
 import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageFont
-from pynput.keyboard import Controller, Key
+from pynput.keyboard import Controller, Key, KeyCode
 from StreamDeck.DeviceManager import DeviceManager
 from StreamDeck.ImageHelpers import PILHelper
 
@@ -26,12 +27,19 @@ COLORS = {"damage": "#b91c1c", "aoe": "#c2410c", "defensive": "#15803d", "utilit
 # ctrl+shift+<key> -> suggested action bar slot, for the bind sheet
 BARS = [("Bottom Left bar", "1234567890-="), ("Bottom Right bar", "qwertyuiopzx"), ("Right bar", "asdfghjkl")]
 ICON_URL = "https://wow.zamimg.com/images/wow/icons/large/{}.jpg"
+WIN_VK = {"-": 0xBD, "=": 0xBB}  # VK_OEM_MINUS, VK_OEM_PLUS; letters and digits use their ASCII code
+
+
+def char_key(k, windows=sys.platform == "win32"):
+    """On Windows, pynput sends a char as a text packet if the layout needs Shift for it,
+    which WoW can't bind. Fixed virtual-key codes are always real key presses."""
+    return KeyCode.from_vk(WIN_VK.get(k, ord(k.upper()))) if windows else k
 
 
 def parse(combo):
-    """'shift+ctrl+f1' -> ([Key.shift, Key.ctrl], Key.f1). Single chars stay strings."""
+    """'shift+ctrl+f1' -> ([Key.shift, Key.ctrl], Key.f1). Single chars become char_key()."""
     *mods, key = combo.lower().split("+")
-    named = lambda k: getattr(Key, k) if len(k) > 1 else k
+    named = lambda k: getattr(Key, k) if len(k) > 1 else char_key(k)
     return [getattr(Key, m) for m in mods], named(key)
 
 
@@ -173,8 +181,9 @@ def slot(send):
 
 
 def sheet(pages):
-    print("Put each ability on its action bar slot, then bind that slot to the combo")
-    print("(Esc > Options > Keybindings > Action Bars). Macros go in /macro first.\n")
+    print("Put each macro/item/spell on its action bar slot, then bind that slot to the combo")
+    print("(Esc > Options > Keybindings > Action Bars). Macros go in /macro first.")
+    print("Easiest: with deck.py running, click the slot's binding and press the deck key itself.\n")
     for name, keys in pages.items():
         rows = [(i, k) for i, k in enumerate(keys) if "send" in k and not k.get("default")]
         if not rows:
@@ -214,9 +223,10 @@ def main():
     if "--fetch-icons" in sys.argv:
         return fetch_icons(pages)
 
+    os.chdir(ROOT)  # Windows: the Stream Deck library loads ./hidapi.dll from the current folder
     decks = DeviceManager().enumerate()
     if not decks:
-        sys.exit("No Stream Deck found. Quit the Elgato app (it holds the device) and check `brew install hidapi`.")
+        sys.exit("No Stream Deck found. Quit the Elgato app (it holds the device); on a Mac run `brew install hidapi`, on Windows put hidapi.dll in this folder.")
     deck = decks[0]
     deck.open()
     deck.reset()
@@ -232,7 +242,8 @@ def main():
     pager = Pager(pages, send, show)
     deck.set_key_callback(lambda _deck, i, pressed: pager.on_key(i, pressed))
     try:
-        threading.Event().wait()
+        while True:
+            time.sleep(1)  # unlike Event().wait(), sleep lets Ctrl+C through on Windows
     except KeyboardInterrupt:
         pass
     finally:
