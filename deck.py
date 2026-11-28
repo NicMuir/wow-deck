@@ -23,8 +23,8 @@ ROOT = Path(__file__).parent
 ICONS = ROOT / "icons"
 KEY_COUNT = 15
 COLORS = {"damage": "#b91c1c", "aoe": "#c2410c", "defensive": "#15803d", "utility": "#6d28d9", "nav": "#374151"}
-BARS = {"ctrl+shift": "Bottom Left bar", "alt+shift": "Bottom Right bar", "ctrl+alt": "Right bar"}
-BUTTONS = "1234567890-="
+# ctrl+shift+<key> -> suggested action bar slot, for the bind sheet
+BARS = [("Bottom Left bar", "1234567890-="), ("Bottom Right bar", "qwertyuiopzx"), ("Right bar", "asdfghjkl")]
 ICON_URL = "https://wow.zamimg.com/images/wow/icons/large/{}.jpg"
 
 
@@ -165,8 +165,11 @@ def preview(pages):
 
 def slot(send):
     *mods, key = send.lower().split("+")
-    bar = BARS.get("+".join(mods))
-    return f"{bar} button {BUTTONS.index(key) + 1}" if bar and key in BUTTONS else "any free slot"
+    if sorted(mods) == ["ctrl", "shift"]:
+        for bar, keys in BARS:
+            if key in keys:
+                return f"{bar} button {keys.index(key) + 1}"
+    return "any free slot"
 
 
 def sheet(pages):

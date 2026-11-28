@@ -2,9 +2,14 @@
 
 Drives a 15-key Stream Deck directly over USB (no Elgato app) and turns key presses into WoW keybinds.
 
-Pages: **Home** → Utility, Prot Warrior, Frost Mage. Each class has two pages: page 1 is everything you press in a fight, page 2 cooldowns/CC/buffs. Every page has Back.
-- Prot Warrior follows KallTorak's *Protection Warrior Guide - Leveling & Endgame* (Mobalytics) and Icy Veins' WoW Forever Protection Warrior rotation.
-- Frost Mage follows Asuna_qt's *Frost Mage Guide - Talents, Rotations & More* (Mobalytics) and Icy Veins' WoW Forever Frost Mage rotation.
+Your spells stay on your keyboard. The deck holds what the keyboard is bad at: window toggles, items, travel, and **combo macros** (in-game WoW macros that pair an off-cooldown button with an attack, or stop your cast to fire instantly).
+
+Pages: **Home** → Utility, Prot Warrior, Frost Mage. Every page has Back.
+- **Utility** (both characters): windows, nameplates, Skull Marker, mount, hearth, food, bandage, potions.
+- **Prot Warrior**: combos (Block+Slam, Block+Revenge, Taunt+Sunder, Oh No!…), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
+- **Frost Mage**: combos (Ice Lance!, Barrier!, Ice Block!, mouseover Polymorph/Decurse, best Mana Gem…), then conjures, buffs and Alliance teleports/portals. From Asuna_qt (Mobalytics), Icy Veins and RankedBoost.
+
+The deck only ever holds Ctrl+Shift (never Alt, WoW's self-cast key), and no macro branches on a held modifier, so the deck can't change what a macro does.
 
 ## Setup
 
@@ -22,7 +27,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python deck.py --sheet
 ```
 
-The sheet lists every key that needs setup: put the ability (or the listed macro) on that action bar slot and bind the slot to the combo. Enable the Bottom Left, Bottom Right and Right action bars first. Prot and Frost share the same slots, so bindings are done once; each character's bars hold its own spells. Map, Bags, Character, Spellbook, Talents, Quest Log and Nameplates use WoW's default keys.
+The sheet lists every key that needs setup: create the listed macro (`/macro`) or drag the item/spell onto that action bar slot, and bind the slot to the combo. Enable the Bottom Left, Bottom Right and Right action bars first. Prot and Frost share the same slots, so bindings are done once; each character's bars hold its own spells. Map, Bags, Character, Spellbook, Talents, Quest Log and Nameplates use WoW's default keys.
 
 ## Icons
 

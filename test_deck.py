@@ -27,7 +27,7 @@ for cls in ("prot", "frost"):
     assert pager.page == f"{cls}-1"
     press("More")
     assert pager.page == f"{cls}-2"
-    press("Rotation")
+    press("Combos")
     assert pager.page == f"{cls}-1"
     press("Back")
     assert pager.page == "home"
@@ -51,5 +51,11 @@ for cls in ("prot", "frost"):
     combos = [k["send"] for p in ("utility", f"{cls}-1", f"{cls}-2") for k in pages[p] if "send" in k]
     dupes = {c for c in combos if combos.count(c) > 1}
     assert not dupes, f"{cls}: {dupes}"
+
+# AC5: the deck never holds Alt (WoW self-cast), and no macro branches on a held modifier
+for name, keys in pages.items():
+    for k in keys:
+        assert "alt" not in k.get("send", "").split("+"), f"{name} '{k['label']}' uses alt"
+        assert "mod:" not in k.get("macro", ""), f"{name} '{k['label']}' macro uses [mod:]"
 
 print("ok")
