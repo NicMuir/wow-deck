@@ -6,7 +6,7 @@ Your spells stay on your keyboard. The deck holds what the keyboard is bad at: w
 
 Pages: **Home** → Utility, Prot Warrior, Frost Mage. Every page has Back.
 - **Utility** (both characters): windows, nameplates, Skull Marker, mount, hearth, food, bandage, potions.
-- **Prot Warrior**: situational keys (shouts, Thunder Clap, Disarm, Mark+Charge, Oh No!, Challenging Shout…), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
+- **Prot Warrior**: situational keys for level 20 (shouts, Thunder Clap, Cleave, Disarm, Retaliation, stances…; `config.toml` lists what to swap in as you level), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
 - **Frost Mage**: combos (Ice Lance!, Barrier!, Ice Block!, mouseover Polymorph/Decurse, best Mana Gem…), then conjures, buffs and Alliance teleports/portals. From Asuna_qt (Mobalytics), Icy Veins and RankedBoost.
 
 The deck only ever holds Ctrl+Shift, never Alt (WoW's self-cast key). No macro branches on a held modifier, so the deck can't change what a macro does.
@@ -60,10 +60,17 @@ You press these every few seconds, so put them on your main action bar (keys 1�
 | Key | Macro | Lines |
 |---|---|---|
 | 1 | Block+Revenge | `#showtooltip Revenge` / `/startattack` / `/cast [harm,nodead] Shield Block` / `/cast [@target] Revenge` |
-| 2 | Block+Slam | `#showtooltip Shield Slam` / `/cast Shield Block` / `/cast Shield Slam` |
-| 3 | Sunder Armor | the spell itself |
-| 4 | Taunt+Sunder | `#showtooltip Taunt` / `/cast [stance:2,@target,harm,nodead] Taunt` / `/cast [@target,harm,nodead] Sunder Armor` |
-| 5 | Interrupt | `#showtooltip` / `/cast [equipped:Shields] Shield Bash; Pummel` |
+| 2 | Sunder Armor | the spell itself |
+| 3 | Taunt+Sunder | `#showtooltip Taunt` / `/cast [stance:2,@target,harm,nodead] Taunt` / `/cast [@target,harm,nodead] Sunder Armor` |
+| 4 | Interrupt | `#showtooltip` / `/cast [equipped:Shields] Shield Bash; Pummel` |
+| 5 | Heroic Strike | the spell itself |
+| 6 | Rend | the spell itself |
+
+At level 40 (Shield Slam), put these on 5 and 6 instead:
+
+| Key | Macro | Lines |
+|---|---|---|
+| 5 | Block+Slam | `#showtooltip Shield Slam` / `/cast Shield Block` / `/cast Shield Slam` |
 | 6 | Rage+Slam | `#showtooltip Shield Slam` / `/cast Bloodrage` / `/cast [@target] Shield Slam` |
 
 Each `/` starts a new line in the macro.

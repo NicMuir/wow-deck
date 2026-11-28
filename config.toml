@@ -48,11 +48,19 @@ utility = [
   { label = "Back", goto = "home" },
 ]
 
-# Protection Warrior situational keys. The rotation (Block+Slam, Block+Revenge,
-# Sunder, Taunt+Sunder, Interrupt, Rage+Slam) lives on the keyboard; see README.
+# Protection Warrior situational keys. The rotation lives on the keyboard; see README.
 # Sources: RankedBoost WoW Forever Prot macros (Oh No!, Fear), the rest written
 # for this deck. Only off-GCD actions (Last Stand, trinkets) can share a press.
-# Thunder Clap needs Battle Stance: first press swaps stance, second claps.
+# Level 20 layout. Thunder Clap, Retaliation and Hamstring need Battle Stance:
+# the first press swaps stance, the second casts.
+# Swap these back in as you level (same send = slot as the key they replace):
+#   Fear at 22 (replaces Battle Stance), Challenging Shout at 26 (Defensive Stance),
+#   Oh No! at 28 (Retaliation), Last Stand with the talent (Bloodrage), Victory Rush if your realm has it (Hamstring).
+# { label = "Fear", send = "ctrl+shift+0", role = "utility", icon = "ability_golemthunderclap", macro = "#showtooltip Intimidating Shout\n/stopattack\n/cast Intimidating Shout" },
+# { label = "Challenging Shout", send = "ctrl+shift+k", role = "utility", icon = "ability_bullrush" },
+# { label = "Oh No!", send = "ctrl+shift+8", role = "defensive", icon = "ability_warrior_shieldwall", macro = "#showtooltip Shield Wall\n/cast Last Stand\n/cast Shield Wall" },
+# { label = "Last Stand", send = "ctrl+shift+7", role = "defensive", icon = "spell_holy_ashestoashes" },
+# { label = "Victory Rush", send = "ctrl+shift+9", role = "damage", icon = "ability_warrior_devastate", macro = "#showtooltip Victory Rush\n/targetenemy [noexists][dead]\n/cast Victory Rush" },
 prot-1 = [
   { label = "Demo Shout", send = "ctrl+shift+1", role = "defensive", icon = "ability_warrior_warcry" },
   { label = "Battle Shout", send = "ctrl+shift+2", role = "utility", icon = "ability_warrior_battleshout" },
@@ -60,13 +68,13 @@ prot-1 = [
   { label = "Cleave", send = "ctrl+shift+4", role = "aoe", icon = "ability_warrior_cleave" },
   { label = "Disarm", send = "ctrl+shift+5", role = "defensive", icon = "ability_warrior_disarm" },
   { label = "Mark+Charge", send = "ctrl+shift+6", role = "utility", icon = "ability_warrior_charge", macro = "#showtooltip Charge\n/run if GetRaidTargetIndex('target') ~= 8 then SetRaidTarget('target', 8) end\n/cast Charge" },
-  { label = "Last Stand", send = "ctrl+shift+7", role = "defensive", icon = "spell_holy_ashestoashes" },
-  { label = "Oh No!", send = "ctrl+shift+8", role = "defensive", icon = "ability_warrior_shieldwall", macro = "#showtooltip Shield Wall\n/cast Last Stand\n/cast Shield Wall" },
-  { label = "Victory Rush", send = "ctrl+shift+9", role = "damage", icon = "ability_warrior_devastate", macro = "#showtooltip Victory Rush\n/targetenemy [noexists][dead]\n/cast Victory Rush" },
-  { label = "Fear", send = "ctrl+shift+0", role = "utility", icon = "ability_golemthunderclap", macro = "#showtooltip Intimidating Shout\n/stopattack\n/cast Intimidating Shout" },
+  { label = "Bloodrage", send = "ctrl+shift+7", role = "utility", icon = "ability_racial_bloodrage" },
+  { label = "Retaliation", send = "ctrl+shift+8", role = "defensive", icon = "ability_warrior_challange", macro = "#showtooltip Retaliation\n/cast [stance:1] Retaliation; Battle Stance" },
+  { label = "Hamstring", send = "ctrl+shift+9", role = "utility", icon = "ability_shockwave", macro = "#showtooltip Hamstring\n/cast [stance:1] Hamstring; Battle Stance" },
+  { label = "Battle Stance", send = "ctrl+shift+0", role = "utility", icon = "ability_warrior_offensivestance" },
   { label = "Trinkets", send = "ctrl+shift+-", role = "damage", icon = "inv_jewelry_talisman_01", macro = "#showtooltip\n/use 13\n/use 14" },
   { label = "Racial", send = "ctrl+shift+=", role = "utility", icon = "inv_misc_questionmark" },
-  { label = "Challenging Shout", send = "ctrl+shift+k", role = "utility", icon = "ability_bullrush" },
+  { label = "Defensive Stance", send = "ctrl+shift+k", role = "defensive", icon = "ability_warrior_defensivestance" },
   { label = "More", goto = "prot-2" },
   { label = "Back", goto = "home" },
 ]
