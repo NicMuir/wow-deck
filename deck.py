@@ -1,0 +1,215 @@
+"""Stream Deck -> WoW keybinds, in pages. Each deck key holds one keyboard combo while pressed.
+
+    deck.py            run on the deck
+    deck.py --preview  write preview-<page>.png for every page, list missing icons
+    deck.py --sheet    print what to put on which action bar slot in WoW
+"""
+import re
+import sys
+import threading
+import tomllib
+from pathlib import Path
+from types import SimpleNamespace
+
+from PIL import Image, ImageDraw, ImageFont
+from pynput.keyboard import Controller, Key
+from StreamDeck.DeviceManager import DeviceManager
+from StreamDeck.ImageHelpers import PILHelper
+
+ROOT = Path(__file__).parent
+ICONS = ROOT / "icons"
+KEY_COUNT = 15
+COLORS = {"damage": "#b91c1c", "aoe": "#c2410c", "defensive": "#15803d", "utility": "#6d28d9", "nav": "#374151"}
+BARS = {"ctrl+shift": "Bottom Left bar", "alt+shift": "Bottom Right bar", "ctrl+alt": "Right bar"}
+BUTTONS = "1234567890-="
+
+
+def parse(combo):
+    """'shift+ctrl+f1' -> ([Key.shift, Key.ctrl], Key.f1). Single chars stay strings."""
+    *mods, key = combo.lower().split("+")
+    named = lambda k: getattr(Key, k) if len(k) > 1 else k
+    return [getattr(Key, m) for m in mods], named(key)
+
+
+def slug(label):
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+
+
+def load(path=ROOT / "config.toml"):
+    cfg = tomllib.loads(path.read_text())
+    pages = cfg["pages"]
+    if "home" not in pages:
+        sys.exit("config.toml: needs a 'home' page")
+    for name, keys in pages.items():
+        if len(keys) > KEY_COUNT:
+            sys.exit(f"config.toml: page '{name}' has {len(keys)} keys, max {KEY_COUNT}")
+        for k in keys:
+            if "goto" in k and k["goto"] not in pages:
+                sys.exit(f"config.toml: '{k['label']}' on '{name}' goes to unknown page '{k['goto']}'")
+            if "send" in k:
+                try:
+                    k["combo"] = parse(k["send"])
+                except AttributeError:
+                    sys.exit(f"config.toml: '{k['label']}' on '{name}' has an unknown key in '{k['send']}'")
+    return cfg
+
+
+class Pager:
+    """Which page is showing and what each press does. No hardware, so it can be tested."""
+
+    def __init__(self, pages, send, show):
+        self.pages, self.send, self.show, self.held = pages, send, show, {}
+        self.goto("home")
+
+    def goto(self, name):
+        self.page = name
+        self.show(self.pages[name])
+
+    def on_key(self, i, pressed):
+        if not pressed:
+            # release what this key pressed, even if the page changed while it was held
+            if i in self.held:
+                self.send(self.held.pop(i), False)
+            return
+        keys = self.pages[self.page]
+        k = keys[i] if i < len(keys) else {}
+        if "goto" in k:
+            self.goto(k["goto"])
+        elif "combo" in k:
+            self.held[i] = k["combo"]
+            self.send(k["combo"], True)
+
+
+def font(size):
+    return ImageFont.load_default(size=size)
+
+
+def fit(draw, lines, width, size):
+    while size > 8 and max(draw.textlength(line, font=font(size)) for line in lines) > width:
+        size -= 1
+    return font(size)
+
+
+def wrap(draw, label, width):
+    words = label.split()
+    if len(words) == 1 or draw.textlength(label, font=font(14)) <= width:
+        return [label]
+    splits = [(" ".join(words[:n]), " ".join(words[n:])) for n in range(1, len(words))]
+    return list(min(splits, key=lambda s: max(len(s[0]), len(s[1]))))
+
+
+def icon_path(k):
+    return ICONS / f"{slug(k['label'])}.png"
+
+
+def render(deck, k):
+    """Icon + small label if icons/<slug>.png exists, else the label on its role color."""
+    if icon_path(k).exists():
+        icon = Image.open(icon_path(k)).convert("RGBA")
+        img = PILHelper.create_scaled_key_image(deck, icon, margins=[0, 0, 14, 0])
+        draw = ImageDraw.Draw(img)
+        draw.text((img.width / 2, img.height - 3), k["label"], font=fit(draw, [k["label"]], img.width - 4, 12), anchor="ms", fill="white")
+        return img
+    color = COLORS[k.get("role", "nav" if "goto" in k else "utility")]
+    img = PILHelper.create_key_image(deck, background=color)
+    draw = ImageDraw.Draw(img)
+    lines = wrap(draw, k["label"], img.width - 8)
+    draw.multiline_text((img.width / 2, img.height / 2), "\n".join(lines), font=fit(draw, lines, img.width - 8, 14), anchor="mm", align="center", fill="white")
+    return img
+
+
+def key_image(deck, keys, i):
+    return render(deck, keys[i]) if i < len(keys) else PILHelper.create_key_image(deck)
+
+
+def preview(pages):
+    # ponytail: fake deck with the 15-key MK.2 key format; real decks report their own
+    fake = SimpleNamespace(key_image_format=lambda: {"size": (72, 72), "format": "JPEG", "flip": (True, True), "rotation": 0})
+    gap, pad = 14, 24
+    for name, keys in pages.items():
+        sheet = Image.new("RGB", (pad * 2 + 5 * 72 + 4 * gap, pad * 2 + 3 * 72 + 2 * gap), "#111")
+        for i in range(KEY_COUNT):
+            sheet.paste(key_image(fake, keys, i), (pad + (i % 5) * (72 + gap), pad + (i // 5) * (72 + gap)))
+        sheet.save(ROOT / f"preview-{name}.png")
+        print(f"wrote preview-{name}.png")
+    missing = sorted({icon_path(k).name for keys in pages.values() for k in keys if not icon_path(k).exists()})
+    if missing:
+        print(f"\n{len(missing)} icons missing from icons/ (keys show text until added):")
+        print("\n".join(f"  {m}" for m in missing))
+
+
+def slot(send):
+    *mods, key = send.lower().split("+")
+    bar = BARS.get("+".join(mods))
+    return f"{bar} button {BUTTONS.index(key) + 1}" if bar and key in BUTTONS else "any free slot"
+
+
+def sheet(pages):
+    print("Put each ability on its action bar slot, then bind that slot to the combo")
+    print("(Esc > Options > Keybindings > Action Bars). Macros go in /macro first.\n")
+    for name, keys in pages.items():
+        rows = [(i, k) for i, k in enumerate(keys) if "send" in k and not k.get("default")]
+        if not rows:
+            continue
+        print(f"== {name}")
+        for i, k in rows:
+            print(f"  key {i:>2}  {k['label']:<20} {k['send']:<14} {slot(k['send']):<27} icons/{icon_path(k).name}")
+            for line in k.get("macro", "").splitlines():
+                print(f"{'':<12}macro | {line}")
+        print()
+
+
+kb = Controller()
+
+
+def send(combo, down):
+    # ponytail: 1 deck press = 1 key press, mirrored down/up. No sequences/automation (Blizzard ToS).
+    # Holding two deck keys that share a modifier: releasing one lets go of it for both.
+    mods, key = combo
+    if down:
+        for m in mods:
+            kb.press(m)
+        kb.press(key)
+    else:
+        kb.release(key)
+        for m in reversed(mods):
+            kb.release(m)
+
+
+def main():
+    cfg = load()
+    pages = cfg["pages"]
+    if "--preview" in sys.argv:
+        return preview(pages)
+    if "--sheet" in sys.argv:
+        return sheet(pages)
+
+    decks = DeviceManager().enumerate()
+    if not decks:
+        sys.exit("No Stream Deck found. Quit the Elgato app (it holds the device) and check `brew install hidapi`.")
+    deck = decks[0]
+    deck.open()
+    deck.reset()
+    deck.set_brightness(cfg.get("brightness", 40))
+    print(f"{deck.deck_type()} ({deck.key_count()} keys) ready. Ctrl+C to quit.")
+
+    def show(keys):
+        images = [PILHelper.to_native_key_format(deck, key_image(deck, keys, i)) for i in range(deck.key_count())]
+        with deck:
+            for i, img in enumerate(images):
+                deck.set_key_image(i, img)
+
+    pager = Pager(pages, send, show)
+    deck.set_key_callback(lambda _deck, i, pressed: pager.on_key(i, pressed))
+    try:
+        threading.Event().wait()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        with deck:
+            deck.reset()
+            deck.close()
+
+
+if __name__ == "__main__":
+    main()
