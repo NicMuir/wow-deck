@@ -1,40 +1,46 @@
 # wow-deck
 
-Drives a 15-key Stream Deck directly over USB (no Elgato app) and turns key presses into WoW keybinds. Works on Windows and macOS.
+Turns a 15-key Stream Deck (MK.2) into WoW keybinds. On Windows it builds a profile for Elgato's free Stream Deck app. It can also drive the deck itself from Python, without the Elgato app.
 
-Your spells stay on your keyboard. The deck holds what the keyboard is bad at: window toggles, items, travel, and **combo macros** (in-game WoW macros that pair an off-cooldown button with an attack, or stop your cast to fire instantly).
+Your spells stay on your keyboard. The deck holds what the keyboard is bad at: window toggles, items, travel, and **combo macros**. These are in-game WoW macros that pair an off-cooldown button with an attack, or stop your cast so another spell fires instantly.
 
 Pages: **Home** → Utility, Prot Warrior, Frost Mage. Every page has Back.
 - **Utility** (both characters): windows, nameplates, Skull Marker, mount, hearth, food, bandage, potions.
 - **Prot Warrior**: combos (Block+Slam, Block+Revenge, Taunt+Sunder, Oh No!…), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
 - **Frost Mage**: combos (Ice Lance!, Barrier!, Ice Block!, mouseover Polymorph/Decurse, best Mana Gem…), then conjures, buffs and Alliance teleports/portals. From Asuna_qt (Mobalytics), Icy Veins and RankedBoost.
 
-The deck only ever holds Ctrl+Shift (never Alt, WoW's self-cast key), and no macro branches on a held modifier, so the deck can't change what a macro does.
-
-**The layout lives in this program, not on the Stream Deck.** The deck only shows and does something while `deck.py` is running on the computer it's plugged into.
+The deck only ever holds Ctrl+Shift, never Alt (WoW's self-cast key). No macro branches on a held modifier, so the deck can't change what a macro does.
 
 ## Windows setup (once)
 
-1. Install **Python 3.11 or newer** from [python.org](https://www.python.org/downloads/) (tick "Add python.exe to PATH").
-2. Download `hidapi-win.zip` from the [hidapi releases](https://github.com/libusb/hidapi/releases) and copy `x64\hidapi.dll` into this folder.
-3. Quit the **Elgato Stream Deck** app (right-click its tray icon → Quit). Only one program can hold the deck.
-4. Double-click **`setup.bat`**. It creates the Python environment, installs packages, runs the tests and downloads the icons.
+1. Install the **Elgato Stream Deck** app from [elgato.com](https://www.elgato.com/downloads), version 7.1 or newer. It's free.
+2. Install **Python 3.11 or newer** from [python.org](https://www.python.org/downloads/). Tick "Add python.exe to PATH".
+3. Double-click **`setup.bat`**. It installs packages, runs the tests, downloads the icons and writes **`WoW.streamDeckProfile`**.
+4. Double-click **`WoW.streamDeckProfile`**. The Elgato app imports it as a profile called **WoW**. Pick it for your deck in the app.
 
-## macOS setup (once)
+That's it: the Elgato app runs the deck from now on, starts with Windows, and Python isn't needed while you play. The deck shows **Home**. Tap Utility, Prot Warrior or Frost Mage; More/Combos flips a class's two pages; Back goes Home.
+
+If the import fails or a page jump lands on the wrong page, tell me what the app says. Elgato doesn't publish the profile format; this one is copied from a real Windows export.
+
+### Alternative: direct mode, without the Elgato app
+
+1. Download `hidapi-win.zip` from the [hidapi releases](https://github.com/libusb/hidapi/releases) and copy `x64\hidapi.dll` into this folder.
+2. Quit the Elgato app (right-click its tray icon → Quit). Only one program can hold the deck.
+3. Double-click **`start.bat`** every time you play, and keep its window open. Ctrl+C or closing it stops the deck.
+
+If WoW runs as administrator, run `start.bat` as administrator too, or Windows blocks the keystrokes.
+
+## macOS (direct mode only)
 
 ```bash
 brew install hidapi
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python deck.py --fetch-icons
+.venv/bin/python deck.py
 ```
 
-Quit the Elgato app, and grant your terminal **Accessibility** access (System Settings → Privacy & Security → Accessibility), or keystrokes are silently dropped.
+Quit the Elgato app. Also grant your terminal **Accessibility** access (System Settings → Privacy & Security → Accessibility), or keystrokes are silently dropped. The profile export targets the Windows Elgato app only.
 
-## Every time you play
-
-- **Windows:** double-click **`start.bat`**. Keep the window open while you play; Ctrl+C or closing it stops the deck.
-- **macOS:** `.venv/bin/python deck.py`
-
-The deck lights up on **Home**. Tap Utility, Prot Warrior or Frost Mage; More/Combos flips a class's two pages; Back goes Home. Keystrokes go to the window in front, so keep WoW focused. If WoW runs as administrator on Windows, run `start.bat` as administrator too, or Windows blocks the keystrokes.
+Keystrokes go to the window in front, so keep WoW focused.
 
 ## Set up WoW (once per character)
 
@@ -45,7 +51,7 @@ Print the list of what goes where:
 
 1. Turn on the **Bottom Left, Bottom Right and Right** action bars (Esc → Options → Action Bars).
 2. For each line: create the listed macro (`/macro` → New, paste the lines), or drag the item/spell onto the named action bar slot.
-3. Bind each slot (Esc → Options → Keybindings → Action Bars): click the slot's binding, then **press the deck key itself** while the deck is running. No typing combos.
+3. Bind each slot (Esc → Options → Keybindings → Action Bars): click the slot's binding, then **press the deck key itself**. No typing combos.
 
 Prot and Frost use the same slots per position, so once the bindings exist each character's bars just hold their own macros and items. WoW saves keybinds and macros to your account, so they follow you between computers. Map, Bags, Character, Spellbook, Talents, Quest Log and Nameplates use WoW's default keys and need no setup.
 
@@ -58,6 +64,6 @@ Prot and Frost use the same slots per position, so once the bindings exist each 
 Edit `config.toml`, then:
 
 - `deck.py --preview` writes `preview-<page>.png` for every page and lists missing icons.
-- `test_deck.py` checks navigation, that no combo is used twice, and that nothing uses Alt or `[mod:]`.
+- `test_deck.py` checks navigation, that no combo is used twice, that nothing uses Alt or `[mod:]`, and the exported profile.
 
-Restart the deck to load the new layout.
+Then run `deck.py --export-profile` and import the new `WoW.streamDeckProfile` (delete the old WoW profile in the Elgato app first), or restart direct mode.

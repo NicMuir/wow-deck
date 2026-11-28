@@ -67,4 +67,39 @@ for name, keys in pages.items():
         assert "alt" not in k.get("send", "").split("+"), f"{name} '{k['label']}' uses alt"
         assert "mod:" not in k.get("macro", ""), f"{name} '{k['label']}' macro uses [mod:]"
 
+# AC9: the Elgato profile has every page, Home first, working page jumps, Windows hotkeys and images
+import json, tempfile, zipfile
+from pathlib import Path
+from deck import export_profile
+
+with tempfile.TemporaryDirectory() as tmp:
+    export_profile(pages, Path(tmp) / "t.streamDeckProfile")
+    z = zipfile.ZipFile(Path(tmp) / "t.streamDeckProfile")
+    files = set(z.namelist())
+    read = lambda name: json.loads(z.read(name))
+    assert "package.json" in files
+    (root,) = [f for f in files if f.endswith(".sdProfile/manifest.json")]
+    base = root.rsplit("/", 1)[0]
+    page_ids = read(root)["Pages"]["Pages"]
+    manifests = [read(f"{base}/Profiles/{pid}/manifest.json") for pid in page_ids]
+    names = [m["Name"] for m in manifests]
+    assert names[0] == "home" and sorted(names) == sorted(pages), names
+    for m in manifests:
+        actions = m["Controllers"][0]["Actions"]
+        labeled = [(i, k) for i, k in enumerate(pages[m["Name"]]) if "label" in k]
+        assert len(actions) == len(labeled), m["Name"]
+        for i, k in labeled:
+            a = actions[f"{i % 5},{i // 5}"]
+            assert f"{base}/Profiles/{page_ids[names.index(m['Name'])]}/{a['States'][0]['Image']}" in files
+            if "goto" in k:
+                assert names[a["Settings"]["page"]] == k["goto"], (m["Name"], k["label"])
+            else:
+                hk = a["Settings"]["Hotkeys"][0]
+                if k["send"] == "ctrl+shift+1":
+                    assert (hk["KeyModifiers"], hk["KeyCtrl"], hk["KeyShift"], hk["NativeCode"], hk["VKeyCode"]) == (3, True, True, 49, 49)
+                if k["send"] == "ctrl+shift+-":
+                    assert (hk["NativeCode"], hk["QTKeyCode"], hk["VKeyCode"]) == (189, 45, -1)
+                if k["send"] == "m":
+                    assert (hk["KeyModifiers"], hk["NativeCode"]) == (0, 77)
+
 print("ok")
