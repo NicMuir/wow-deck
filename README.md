@@ -20,7 +20,7 @@ The deck only ever holds Ctrl+Shift, never Alt (WoW's self-cast key). No macro b
 
 That's it: the Elgato app runs the deck from now on, starts with Windows, and Python isn't needed while you play. The deck shows **Home**. Tap Utility, Prot Warrior or Frost Mage; More/Combos flips a class's two pages; Back goes Home.
 
-If the import fails or a page jump lands on the wrong page, tell me what the app says. Elgato doesn't publish the profile format; this one is copied from a real Windows export.
+If the import fails or a page jump lands on the wrong page, open an issue with what the app says. Elgato doesn't publish the profile format; this one is copied from a real Windows export.
 
 ### Alternative: direct mode, without the Elgato app
 
@@ -67,3 +67,7 @@ Edit `config.toml`, then:
 - `test_deck.py` checks navigation, that no combo is used twice, that nothing uses Alt or `[mod:]`, and the exported profile.
 
 Then run `deck.py --export-profile` and import the new `WoW.streamDeckProfile` (delete the old WoW profile in the Elgato app first), or restart direct mode.
+
+## License
+
+MIT, see [LICENSE](LICENSE). World of Warcraft icons are Blizzard's; they're downloaded to your computer, not shipped here. Not affiliated with Blizzard or Elgato.
