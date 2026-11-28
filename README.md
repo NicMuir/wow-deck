@@ -2,9 +2,9 @@
 
 Drives a 15-key Stream Deck directly over USB (no Elgato app) and turns key presses into WoW keybinds.
 
-Pages: **Home** → Utility, Prot Warrior, Frost Mage. Each class has two pages (rotation, then cooldowns/CC/buffs); every page has Back.
-- Prot Warrior follows KallTorak's *Protection Warrior Guide - Leveling & Endgame* (Mobalytics, WoW Forever).
-- Frost Mage follows Asuna_qt's *Frost Mage Guide - Talents, Rotations & More* (Mobalytics, WoW Forever).
+Pages: **Home** → Utility, Prot Warrior, Frost Mage. Each class has two pages: page 1 is everything you press in a fight, page 2 cooldowns/CC/buffs. Every page has Back.
+- Prot Warrior follows KallTorak's *Protection Warrior Guide - Leveling & Endgame* (Mobalytics) and Icy Veins' WoW Forever Protection Warrior rotation.
+- Frost Mage follows Asuna_qt's *Frost Mage Guide - Talents, Rotations & More* (Mobalytics) and Icy Veins' WoW Forever Frost Mage rotation.
 
 ## Setup
 
@@ -26,7 +26,11 @@ The sheet lists every key that needs setup: put the ability (or the listed macro
 
 ## Icons
 
-Drop PNGs into `icons/`, named after the key label (`Shield Block` → `icons/shield-block.png`). Keys without an icon show their name on a color: red damage, orange AoE, green defensive, purple utility, grey navigation.
+```bash
+.venv/bin/python deck.py --fetch-icons
+```
+
+Downloads the real WoW spell icon for every key that names one (`icon = "..."` in `config.toml`) from Wowhead's image server into `icons/`. That folder is not committed. Re-run it after adding keys; existing icons are kept. To use your own picture, drop a PNG named after the key label (`Shield Block` → `icons/shield-block.png`). Keys without an icon show their name on a color: red damage, orange AoE, green defensive, purple utility, grey navigation.
 
 ## Preview and run
 

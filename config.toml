@@ -5,12 +5,14 @@ brightness = 40
 #    5  6  7  8  9
 #   10 11 12 13 14
 #
-# label   text on the key; also names its icon: "Shield Block" -> icons/shield-block.png
+# label   text on the key; also names its icon file: "Shield Block" -> icons/shield-block.png
 # send    key combo to press while the deck key is held
 # default true = WoW already binds this combo, nothing to set up in game
 # goto    switch to another page instead of sending a key
 # role    damage | aoe | defensive | utility | nav  (key color when there's no icon)
+# icon    WoW icon name; `deck.py --fetch-icons` downloads it from Wowhead
 # macro   in-game macro to put in that action bar slot (printed by --sheet)
+# {}      an empty key
 #
 # Action bar slots (see `deck.py --sheet`): ctrl+shift+N = Bottom Left bar,
 # alt+shift+N = Bottom Right bar, ctrl+alt+N = Right bar. Prot and Frost use the
@@ -19,97 +21,99 @@ brightness = 40
 
 [pages]
 home = [
-  { label = "Utility", goto = "utility" },
-  { label = "Prot Warrior", goto = "prot-1" },
-  { label = "Frost Mage", goto = "frost-1" },
+  { label = "Utility", goto = "utility", icon = "inv_misc_gear_01" },
+  { label = "Prot Warrior", goto = "prot-1", icon = "ability_warrior_defensivestance" },
+  { label = "Frost Mage", goto = "frost-1", icon = "spell_frost_frostbolt02" },
 ]
 
 utility = [
-  { label = "Map", send = "m", default = true },
-  { label = "Bags", send = "b", default = true },
-  { label = "Character", send = "c", default = true },
-  { label = "Spellbook", send = "p", default = true },
-  { label = "Talents", send = "n", default = true },
-  { label = "Quest Log", send = "l", default = true },
-  { label = "Nameplates", send = "ctrl+v", default = true },
-  { label = "Skull Marker", send = "ctrl+alt+1", macro = "/script SetRaidTarget('target', 8)" },
-  { label = "Mount", send = "ctrl+alt+2" },
-  { label = "Hearthstone", send = "ctrl+alt+3" },
-  { label = "Eat/Drink", send = "ctrl+alt+4", role = "defensive" },
-  { label = "Bandage", send = "ctrl+alt+5", role = "defensive" },
-  { label = "Healing Potion", send = "ctrl+alt+6", role = "defensive" },
-  { label = "Mana Potion", send = "ctrl+alt+7", role = "defensive" },
+  { label = "Map", send = "m", default = true, icon = "inv_misc_map_01" },
+  { label = "Bags", send = "b", default = true, icon = "inv_misc_bag_08" },
+  { label = "Character", send = "c", default = true, icon = "inv_shirt_white_01" },
+  { label = "Spellbook", send = "p", default = true, icon = "inv_misc_book_09" },
+  { label = "Talents", send = "n", default = true, icon = "ability_marksmanship" },
+  { label = "Quest Log", send = "l", default = true, icon = "inv_misc_note_01" },
+  { label = "Nameplates", send = "ctrl+v", default = true, icon = "ability_eyeoftheowl" },
+  { label = "Skull Marker", send = "ctrl+alt+1", icon = "inv_misc_bone_humanskull_01", macro = "/script SetRaidTarget('target', 8)" },
+  { label = "Mount", send = "ctrl+alt+2", icon = "ability_mount_ridinghorse" },
+  { label = "Hearthstone", send = "ctrl+alt+3", icon = "inv_misc_rune_01" },
+  { label = "Eat/Drink", send = "ctrl+alt+4", role = "defensive", icon = "inv_misc_food_15" },
+  { label = "Bandage", send = "ctrl+alt+5", role = "defensive", icon = "inv_misc_bandage_15" },
+  { label = "Healing Potion", send = "ctrl+alt+6", role = "defensive", icon = "inv_potion_54" },
+  { label = "Mana Potion", send = "ctrl+alt+7", role = "defensive", icon = "inv_potion_76" },
   { label = "Back", goto = "home" },
 ]
 
-# KallTorak, Protection Warrior Guide - Leveling & Endgame (Mobalytics, WoW Forever)
+# Protection Warrior: KallTorak (Mobalytics) + Icy Veins WoW Forever rotation.
+# You live in Defensive Stance; page 1 is the whole fight, page 2 cooldowns/CC.
 prot-1 = [
-  { label = "Battle Shout", send = "ctrl+shift+1", role = "utility" },
-  { label = "Charge", send = "ctrl+shift+2", role = "utility" },
-  { label = "Shield Block", send = "ctrl+shift+3", role = "defensive", macro = "#showtooltip Shield Block\n/cast Defensive Stance\n/cast Shield Block" },
-  { label = "Revenge", send = "ctrl+shift+4", role = "damage" },
-  { label = "Victory Rush", send = "ctrl+shift+5", role = "damage" },
-  { label = "Demoralizing Shout", send = "ctrl+shift+6", role = "defensive" },
-  { label = "Sunder Armor", send = "ctrl+shift+7", role = "damage" },
-  { label = "Thunder Clap", send = "ctrl+shift+8", role = "aoe" },
-  { label = "Heroic Strike", send = "ctrl+shift+9", role = "damage" },
-  { label = "Cleave", send = "ctrl+shift+0", role = "aoe" },
-  { label = "Taunt", send = "ctrl+shift+-", role = "utility" },
-  { label = "Shield Bash", send = "ctrl+shift+=", role = "utility" },
-  { label = "Bloodrage", send = "ctrl+alt+8", role = "utility" },
+  { label = "Shield Block", send = "ctrl+shift+1", role = "defensive", icon = "ability_defend", macro = "#showtooltip Shield Block\n/cast Defensive Stance\n/cast Shield Block" },
+  { label = "Shield Slam", send = "ctrl+shift+2", role = "damage", icon = "inv_shield_05" },
+  { label = "Revenge", send = "ctrl+shift+3", role = "damage", icon = "ability_warrior_revenge" },
+  { label = "Thunder Clap", send = "ctrl+shift+4", role = "aoe", icon = "spell_nature_thunderclap" },
+  { label = "Sunder Armor", send = "ctrl+shift+5", role = "damage", icon = "ability_warrior_sunder" },
+  { label = "Heroic Strike", send = "ctrl+shift+6", role = "damage", icon = "ability_rogue_ambush" },
+  { label = "Cleave", send = "ctrl+shift+7", role = "aoe", icon = "ability_warrior_cleave" },
+  { label = "Demoralizing Shout", send = "ctrl+shift+8", role = "defensive", icon = "ability_warrior_warcry" },
+  { label = "Battle Shout", send = "ctrl+shift+9", role = "utility", icon = "ability_warrior_battleshout" },
+  { label = "Rend", send = "ctrl+shift+0", role = "damage", icon = "ability_gouge" },
+  { label = "Victory Rush", send = "ctrl+shift+-", role = "damage", icon = "ability_warrior_devastate" },
+  { label = "Charge", send = "ctrl+shift+=", role = "utility", icon = "ability_warrior_charge" },
+  { label = "Taunt", send = "ctrl+alt+8", role = "utility", icon = "spell_nature_reincarnation" },
   { label = "More", goto = "prot-2" },
   { label = "Back", goto = "home" },
 ]
 prot-2 = [
-  { label = "Last Stand", send = "alt+shift+1", role = "defensive" },
-  { label = "Shield Wall", send = "alt+shift+2", role = "defensive" },
-  { label = "Retaliation", send = "alt+shift+3", role = "aoe", macro = "#showtooltip Retaliation\n/cast Battle Stance\n/cast Retaliation" },
-  { label = "Concussion Blow", send = "alt+shift+4", role = "utility" },
-  { label = "Intimidating Shout", send = "alt+shift+5", role = "utility" },
-  { label = "Challenging Shout", send = "alt+shift+6", role = "utility" },
-  { label = "Disarm", send = "alt+shift+7", role = "defensive", macro = "#showtooltip Disarm\n/cast Defensive Stance\n/cast Disarm" },
-  { label = "Hamstring", send = "alt+shift+8", role = "utility" },
-  { label = "Overpower", send = "alt+shift+9", role = "damage", macro = "#showtooltip Overpower\n/cast Battle Stance\n/cast Overpower" },
-  { label = "Mocking Blow", send = "alt+shift+0", role = "utility", macro = "#showtooltip Mocking Blow\n/cast Battle Stance\n/cast Mocking Blow" },
-  { label = "Recklessness", send = "alt+shift+-", role = "damage", macro = "#showtooltip Recklessness\n/cast Berserker Stance\n/cast Recklessness" },
-  { label = "Battle Stance", send = "alt+shift+=", role = "utility" },
-  { label = "Defensive Stance", send = "ctrl+alt+9", role = "utility" },
+  { label = "Shield Bash", send = "alt+shift+1", role = "utility", icon = "ability_warrior_shieldbash" },
+  { label = "Bloodrage", send = "alt+shift+2", role = "utility", icon = "ability_racial_bloodrage" },
+  { label = "Last Stand", send = "alt+shift+3", role = "defensive", icon = "spell_holy_ashestoashes" },
+  { label = "Shield Wall", send = "alt+shift+4", role = "defensive", icon = "ability_warrior_shieldwall" },
+  { label = "Challenging Shout", send = "alt+shift+5", role = "utility", icon = "ability_bullrush" },
+  { label = "Concussion Blow", send = "alt+shift+6", role = "utility", icon = "ability_thunderbolt" },
+  { label = "Intimidating Shout", send = "alt+shift+7", role = "utility", icon = "ability_golemthunderclap" },
+  { label = "Disarm", send = "alt+shift+8", role = "defensive", icon = "ability_warrior_disarm", macro = "#showtooltip Disarm\n/cast Defensive Stance\n/cast Disarm" },
+  { label = "Hamstring", send = "alt+shift+9", role = "utility", icon = "ability_shockwave" },
+  { label = "Retaliation", send = "alt+shift+0", role = "aoe", icon = "ability_warrior_challange", macro = "#showtooltip Retaliation\n/cast Battle Stance\n/cast Retaliation" },
+  { label = "Defensive Stance", send = "alt+shift+-", role = "utility", icon = "ability_warrior_defensivestance" },
+  { label = "Battle Stance", send = "alt+shift+=", role = "utility", icon = "ability_warrior_offensivestance" },
+  {},
   { label = "Rotation", goto = "prot-1" },
   { label = "Back", goto = "home" },
 ]
 
-# Asuna_qt, Frost Mage Guide - Talents, Rotations & More (Mobalytics, WoW Forever)
+# Frost Mage: Asuna_qt (Mobalytics) + Icy Veins WoW Forever rotation.
+# Page 1 is everything you press in a fight, page 2 mana/buffs/conjures.
 frost-1 = [
-  { label = "Ice Barrier", send = "ctrl+shift+1", role = "defensive" },
-  { label = "Frostbolt", send = "ctrl+shift+2", role = "damage" },
-  { label = "Cone of Cold", send = "ctrl+shift+3", role = "aoe" },
-  { label = "Ice Lance", send = "ctrl+shift+4", role = "damage" },
-  { label = "Fire Blast", send = "ctrl+shift+5", role = "damage" },
-  { label = "Blizzard", send = "ctrl+shift+6", role = "aoe" },
-  { label = "Arcane Explosion", send = "ctrl+shift+7", role = "aoe" },
-  { label = "Flamestrike", send = "ctrl+shift+8", role = "aoe" },
-  { label = "Frost Nova", send = "ctrl+shift+9", role = "utility" },
-  { label = "Counterspell", send = "ctrl+shift+0", role = "utility" },
-  { label = "Mana Gem", send = "ctrl+shift+-", role = "utility" },
-  { label = "Evocation", send = "ctrl+shift+=", role = "utility" },
-  { label = "Wand", send = "ctrl+alt+8", role = "damage" },
+  { label = "Frostbolt", send = "ctrl+shift+1", role = "damage", icon = "spell_frost_frostbolt02" },
+  { label = "Ice Lance", send = "ctrl+shift+2", role = "damage", icon = "spell_frost_frostblast" },
+  { label = "Cone of Cold", send = "ctrl+shift+3", role = "aoe", icon = "spell_frost_glacier" },
+  { label = "Ice Barrier", send = "ctrl+shift+4", role = "defensive", icon = "spell_ice_lament" },
+  { label = "Blizzard", send = "ctrl+shift+5", role = "aoe", icon = "spell_frost_icestorm" },
+  { label = "Frost Nova", send = "ctrl+shift+6", role = "utility", icon = "spell_frost_frostnova" },
+  { label = "Blink", send = "ctrl+shift+7", role = "utility", icon = "spell_arcane_blink" },
+  { label = "Counterspell", send = "ctrl+shift+8", role = "utility", icon = "spell_frost_iceshock" },
+  { label = "Arcane Explosion", send = "ctrl+shift+9", role = "aoe", icon = "spell_nature_wispsplode" },
+  { label = "Fire Blast", send = "ctrl+shift+0", role = "damage", icon = "spell_fire_fireball" },
+  { label = "Polymorph", send = "ctrl+shift+-", role = "utility", icon = "spell_nature_polymorph" },
+  { label = "Cold Snap", send = "ctrl+shift+=", role = "defensive", icon = "spell_frost_wizardmark" },
+  { label = "Ice Block", send = "ctrl+alt+8", role = "defensive", icon = "spell_frost_frost" },
   { label = "More", goto = "frost-2" },
   { label = "Back", goto = "home" },
 ]
 frost-2 = [
-  { label = "Ice Block", send = "alt+shift+1", role = "defensive" },
-  { label = "Cancel Ice Block", send = "alt+shift+2", role = "defensive", macro = "/cancelaura Ice Block" },
-  { label = "Blink", send = "alt+shift+3", role = "utility" },
-  { label = "Polymorph", send = "alt+shift+4", role = "utility" },
-  { label = "Remove Lesser Curse", send = "alt+shift+5", role = "utility", macro = "#showtooltip Remove Lesser Curse\n/cast [help,nodead][@mouseover,help,nodead][@player] Remove Lesser Curse" },
-  { label = "Cold Snap", send = "alt+shift+6", role = "defensive" },
-  { label = "Frost/Ice Armor", send = "alt+shift+7", role = "defensive" },
-  { label = "Mage Armor", send = "alt+shift+8", role = "utility" },
-  { label = "Arcane Intellect", send = "alt+shift+9", role = "utility" },
-  { label = "Frost Ward", send = "alt+shift+0", role = "defensive" },
-  { label = "Conjure Water", send = "alt+shift+-", role = "utility" },
-  { label = "Conjure Food", send = "alt+shift+=", role = "utility" },
-  { label = "Conjure Mana Gem", send = "ctrl+alt+9", role = "utility" },
+  { label = "Evocation", send = "alt+shift+1", role = "utility", icon = "spell_nature_purge" },
+  { label = "Mana Gem", send = "alt+shift+2", role = "utility", icon = "inv_misc_gem_emerald_01" },
+  { label = "Wand", send = "alt+shift+3", role = "damage", icon = "ability_shootwand" },
+  { label = "Remove Lesser Curse", send = "alt+shift+4", role = "utility", icon = "spell_nature_removecurse", macro = "#showtooltip Remove Lesser Curse\n/cast [help,nodead][@mouseover,help,nodead][@player] Remove Lesser Curse" },
+  { label = "Mana Shield", send = "alt+shift+5", role = "defensive", icon = "spell_shadow_detectlesserinvisibility" },
+  { label = "Frost Ward", send = "alt+shift+6", role = "defensive", icon = "spell_frost_frostward" },
+  { label = "Frost/Ice Armor", send = "alt+shift+7", role = "defensive", icon = "spell_frost_frostarmor02" },
+  { label = "Mage Armor", send = "alt+shift+8", role = "utility", icon = "spell_magearmor" },
+  { label = "Arcane Intellect", send = "alt+shift+9", role = "utility", icon = "spell_holy_magicalsentry" },
+  { label = "Flamestrike", send = "alt+shift+0", role = "aoe", icon = "spell_fire_selfdestruct" },
+  { label = "Conjure Water", send = "alt+shift+-", role = "utility", icon = "inv_drink_06" },
+  { label = "Conjure Food", send = "alt+shift+=", role = "utility", icon = "inv_misc_food_10" },
+  { label = "Conjure Mana Gem", send = "ctrl+alt+9", role = "utility", icon = "inv_misc_gem_emerald_01" },
   { label = "Rotation", goto = "frost-1" },
   { label = "Back", goto = "home" },
 ]

@@ -3,11 +3,14 @@
     deck.py            run on the deck
     deck.py --preview  write preview-<page>.png for every page, list missing icons
     deck.py --sheet    print what to put on which action bar slot in WoW
+    deck.py --fetch-icons  download missing spell icons from Wowhead into icons/
 """
+import io
 import re
 import sys
 import threading
 import tomllib
+import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,6 +25,7 @@ KEY_COUNT = 15
 COLORS = {"damage": "#b91c1c", "aoe": "#c2410c", "defensive": "#15803d", "utility": "#6d28d9", "nav": "#374151"}
 BARS = {"ctrl+shift": "Bottom Left bar", "alt+shift": "Bottom Right bar", "ctrl+alt": "Right bar"}
 BUTTONS = "1234567890-="
+ICON_URL = "https://wow.zamimg.com/images/wow/icons/large/{}.jpg"
 
 
 def parse(combo):
@@ -84,15 +88,16 @@ def font(size):
     return ImageFont.load_default(size=size)
 
 
-def fit(draw, lines, width, size):
-    while size > 8 and max(draw.textlength(line, font=font(size)) for line in lines) > width:
+def fit(lines, width, size):
+    while size > 8 and max(font(size).getlength(line) for line in lines) > width:
         size -= 1
     return font(size)
 
 
-def wrap(draw, label, width):
+def wrap(label, width, size):
+    """One line if it fits at `size`, else two lines split as evenly as possible."""
     words = label.split()
-    if len(words) == 1 or draw.textlength(label, font=font(14)) <= width:
+    if len(words) == 1 or font(size).getlength(label) <= width:
         return [label]
     splits = [(" ".join(words[:n]), " ".join(words[n:])) for n in range(1, len(words))]
     return list(min(splits, key=lambda s: max(len(s[0]), len(s[1]))))
@@ -105,21 +110,41 @@ def icon_path(k):
 def render(deck, k):
     """Icon + small label if icons/<slug>.png exists, else the label on its role color."""
     if icon_path(k).exists():
+        lines = wrap(k["label"], 68, 9)
         icon = Image.open(icon_path(k)).convert("RGBA")
-        img = PILHelper.create_scaled_key_image(deck, icon, margins=[0, 0, 14, 0])
+        img = PILHelper.create_scaled_key_image(deck, icon, margins=[0, 0, 4 + 10 * len(lines), 0])
         draw = ImageDraw.Draw(img)
-        draw.text((img.width / 2, img.height - 3), k["label"], font=fit(draw, [k["label"]], img.width - 4, 12), anchor="ms", fill="white")
+        draw.multiline_text((img.width / 2, img.height - 2), "\n".join(lines), font=fit(lines, img.width - 4, 12), anchor="md", align="center", spacing=0, fill="white")
         return img
     color = COLORS[k.get("role", "nav" if "goto" in k else "utility")]
     img = PILHelper.create_key_image(deck, background=color)
     draw = ImageDraw.Draw(img)
-    lines = wrap(draw, k["label"], img.width - 8)
-    draw.multiline_text((img.width / 2, img.height / 2), "\n".join(lines), font=fit(draw, lines, img.width - 8, 14), anchor="mm", align="center", fill="white")
+    lines = wrap(k["label"], img.width - 8, 14)
+    draw.multiline_text((img.width / 2, img.height / 2), "\n".join(lines), font=fit(lines, img.width - 8, 14), anchor="mm", align="center", fill="white")
     return img
 
 
 def key_image(deck, keys, i):
-    return render(deck, keys[i]) if i < len(keys) else PILHelper.create_key_image(deck)
+    """Rendered key, or a black one for positions past the list and empty {} keys."""
+    return render(deck, keys[i]) if i < len(keys) and "label" in keys[i] else PILHelper.create_key_image(deck)
+
+
+def fetch_icons(pages):
+    ICONS.mkdir(exist_ok=True)
+    todo = {icon_path(k): k["icon"] for keys in pages.values() for k in keys if "icon" in k and not icon_path(k).exists()}
+    got = 0
+    for path, name in sorted(todo.items()):
+        if not re.fullmatch(r"[a-z0-9_]+", name):
+            print(f"  skipped {path.name}: '{name}' isn't a WoW icon name")
+            continue
+        try:
+            with urllib.request.urlopen(ICON_URL.format(name), timeout=10) as r:
+                Image.open(io.BytesIO(r.read())).save(path)
+            got += 1
+            print(f"  got {path.name}")
+        except OSError as e:  # network errors and unreadable images are both OSErrors
+            print(f"  failed {path.name} ({name}): {e}")
+    print(f"downloaded {got} of {len(todo)} missing icons" if todo else "all icons present")
 
 
 def preview(pages):
@@ -132,7 +157,7 @@ def preview(pages):
             sheet.paste(key_image(fake, keys, i), (pad + (i % 5) * (72 + gap), pad + (i // 5) * (72 + gap)))
         sheet.save(ROOT / f"preview-{name}.png")
         print(f"wrote preview-{name}.png")
-    missing = sorted({icon_path(k).name for keys in pages.values() for k in keys if not icon_path(k).exists()})
+    missing = sorted({icon_path(k).name for keys in pages.values() for k in keys if "label" in k and not icon_path(k).exists()})
     if missing:
         print(f"\n{len(missing)} icons missing from icons/ (keys show text until added):")
         print("\n".join(f"  {m}" for m in missing))
@@ -183,6 +208,8 @@ def main():
         return preview(pages)
     if "--sheet" in sys.argv:
         return sheet(pages)
+    if "--fetch-icons" in sys.argv:
+        return fetch_icons(pages)
 
     decks = DeviceManager().enumerate()
     if not decks:

@@ -16,7 +16,7 @@ pager = Pager(pages, send=lambda combo, down: sent.append((combo, down)), show=s
 
 
 def press(label):
-    i = next(i for i, k in enumerate(pages[pager.page]) if k["label"] == label)
+    i = next(i for i, k in enumerate(pages[pager.page]) if k.get("label") == label)
     pager.on_key(i, True)
     pager.on_key(i, False)
 
@@ -40,10 +40,10 @@ assert shown[-1] is pages["home"]
 
 # a held ability is released with its own combo even if the page changes mid-hold
 press("Prot Warrior")
-pager.on_key(2, True)  # Shield Block down
+pager.on_key(0, True)  # Shield Block down
 press("Back")
-pager.on_key(2, False)
-shield_block = parse("ctrl+shift+3")
+pager.on_key(0, False)
+shield_block = parse("ctrl+shift+1")
 assert sent == [(shield_block, True), (shield_block, False)], sent
 
 # AC5: no combo used twice within Utility + one class (Utility defaults included)
