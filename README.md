@@ -6,7 +6,7 @@ Your spells stay on your keyboard. The deck holds what the keyboard is bad at: w
 
 Pages: **Home** → Utility, Prot Warrior, Frost Mage. Every page has Back.
 - **Utility** (both characters): windows, nameplates, Skull Marker, mount, hearth, food, bandage, potions.
-- **Prot Warrior**: situational keys for level 20 (shouts, Thunder Clap, Cleave, Disarm, Retaliation, stances…; `config.toml` lists what to swap in as you level), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
+- **Prot Warrior**: levels 21–30 from KallTorak's guide (shouts, stance-swap Retaliation/Disarm/Hamstring, Last Stand, Shield Wall, Fear, Challenging Shout…), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
 - **Frost Mage**: combos (Ice Lance!, Barrier!, Ice Block!, mouseover Polymorph/Decurse, best Mana Gem…), then conjures, buffs and Alliance teleports/portals. From Asuna_qt (Mobalytics), Icy Veins and RankedBoost.
 
 The deck only ever holds Ctrl+Shift, never Alt (WoW's self-cast key). No macro branches on a held modifier, so the deck can't change what a macro does.
@@ -53,27 +53,29 @@ Print the list of what goes where:
 2. For each line: create the listed macro (`/macro` → New, paste the lines), or drag the item/spell onto the named action bar slot.
 3. Bind each slot (Esc → Options → Keybindings → Action Bars): click the slot's binding, then **press the deck key itself**. No typing combos.
 
-### Prot rotation macros (keyboard, not the deck)
+### Prot rotation (keyboard, not the deck)
 
-You press these every few seconds, so put them on your main action bar (keys 1–6), not the deck. Make each one with `/macro` → New, and drag it to the main bar.
+From KallTorak's Mobalytics guide, levels 21–30. You live in **Defensive Stance**, so fill its bar (keys 1–8). Put the same things on the **Battle Stance** bar: there, key 1 also swaps you back to Defensive.
 
-| Key | Macro | Lines |
+| Key | Spell or macro | Lines |
 |---|---|---|
-| 1 | Block+Revenge | `#showtooltip Revenge` / `/startattack` / `/cast [harm,nodead] Shield Block` / `/cast [@target] Revenge` |
+| 1 | Block+Revenge | `#showtooltip Revenge` / `/cast Defensive Stance` / `/cast Shield Block` / `/cast Revenge` |
 | 2 | Sunder Armor | the spell itself |
 | 3 | Taunt+Sunder | `#showtooltip Taunt` / `/cast [stance:2,@target,harm,nodead] Taunt` / `/cast [@target,harm,nodead] Sunder Armor` |
 | 4 | Interrupt | `#showtooltip` / `/cast [equipped:Shields] Shield Bash; Pummel` |
 | 5 | Heroic Strike | the spell itself |
-| 6 | Rend | the spell itself |
-
-At level 40 (Shield Slam), put these on 5 and 6 instead:
-
-| Key | Macro | Lines |
-|---|---|---|
-| 5 | Block+Slam | `#showtooltip Shield Slam` / `/cast Shield Block` / `/cast Shield Slam` |
-| 6 | Rage+Slam | `#showtooltip Shield Slam` / `/cast Bloodrage` / `/cast [@target] Shield Slam` |
+| 6 | Thunder Clap | the spell itself |
+| 7 | Victory Rush | `#showtooltip Victory Rush` / `/targetenemy [noexists][dead]` / `/cast Victory Rush` |
+| 8 | Cleave | the spell itself |
 
 Each `/` starts a new line in the macro.
+
+**Single target:** keep Battle Shout up → Charge → Shield Block on cooldown → Revenge when lit → Victory Rush after a kill → Demo Shout → Sunder to 5 → Thunder Clap → Heroic Strike with spare rage.
+**Packs:** Charge → Thunder Clap on cooldown → Demo Shout → Shield Block → Revenge → Sunder → Retaliation on big pulls → Cleave with spare rage.
+
+**Talents 21–30:** 21–22 Master of Defense, 23 Improved Thunder Clap, 24 Improved Bloodrage, 25 Vanguard, 26 Improved Bloodrage, 27–29 Improved Sunder Armor, 30 Concussion Blow.
+
+At level 40 (Shield Slam), add Block+Slam: `#showtooltip Shield Slam` / `/cast Shield Block` / `/cast Shield Slam`.
 
 Prot and Frost use the same slots per position, so once the bindings exist each character's bars just hold their own macros and items. WoW saves keybinds and macros to your account, so they follow you between computers. Map, Bags, Character, Spellbook, Talents, Quest Log and Nameplates use WoW's default keys and need no setup.
 
