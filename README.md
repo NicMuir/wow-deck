@@ -6,7 +6,7 @@ Your spells stay on your keyboard. The deck holds what the keyboard is bad at: w
 
 Pages: **Home** → Utility, Prot Warrior, Frost Mage. Every page has Back.
 - **Utility** (both characters): windows, nameplates, Skull Marker, mount, hearth, food, bandage, potions.
-- **Prot Warrior**: combos (Block+Slam, Block+Revenge, Taunt+Sunder, Oh No!…), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
+- **Prot Warrior**: situational keys (shouts, Thunder Clap, Disarm, Mark+Charge, Oh No!, Challenging Shout…), then items (elixirs, buff food, weapon stone, explosives). From KallTorak (Mobalytics), Icy Veins and RankedBoost's WoW Forever guides.
 - **Frost Mage**: combos (Ice Lance!, Barrier!, Ice Block!, mouseover Polymorph/Decurse, best Mana Gem…), then conjures, buffs and Alliance teleports/portals. From Asuna_qt (Mobalytics), Icy Veins and RankedBoost.
 
 The deck only ever holds Ctrl+Shift, never Alt (WoW's self-cast key). No macro branches on a held modifier, so the deck can't change what a macro does.
@@ -53,11 +53,26 @@ Print the list of what goes where:
 2. For each line: create the listed macro (`/macro` → New, paste the lines), or drag the item/spell onto the named action bar slot.
 3. Bind each slot (Esc → Options → Keybindings → Action Bars): click the slot's binding, then **press the deck key itself**. No typing combos.
 
+### Prot rotation macros (keyboard, not the deck)
+
+You press these every few seconds, so put them on your main action bar (keys 1–6), not the deck. Make each one with `/macro` → New, and drag it to the main bar.
+
+| Key | Macro | Lines |
+|---|---|---|
+| 1 | Block+Revenge | `#showtooltip Revenge` / `/startattack` / `/cast [harm,nodead] Shield Block` / `/cast [@target] Revenge` |
+| 2 | Block+Slam | `#showtooltip Shield Slam` / `/cast Shield Block` / `/cast Shield Slam` |
+| 3 | Sunder Armor | the spell itself |
+| 4 | Taunt+Sunder | `#showtooltip Taunt` / `/cast [stance:2,@target,harm,nodead] Taunt` / `/cast [@target,harm,nodead] Sunder Armor` |
+| 5 | Interrupt | `#showtooltip` / `/cast [equipped:Shields] Shield Bash; Pummel` |
+| 6 | Rage+Slam | `#showtooltip Shield Slam` / `/cast Bloodrage` / `/cast [@target] Shield Slam` |
+
+Each `/` starts a new line in the macro.
+
 Prot and Frost use the same slots per position, so once the bindings exist each character's bars just hold their own macros and items. WoW saves keybinds and macros to your account, so they follow you between computers. Map, Bags, Character, Spellbook, Talents, Quest Log and Nameplates use WoW's default keys and need no setup.
 
 ## Icons
 
-`deck.py --fetch-icons` (run by `setup.bat`) downloads the real WoW icon for every key that names one (`icon = "..."` in `config.toml`) from Wowhead's image server into `icons/`. That folder is not committed. Re-run it after adding keys; existing icons are kept. To use your own picture, drop a PNG named after the key label (`Block+Slam` → `icons/block-slam.png`). Keys without an icon show their name on a color: red damage, orange AoE, green defensive, purple utility, grey navigation.
+`deck.py --fetch-icons` (run by `setup.bat`) downloads the real WoW icon for every key that names one (`icon = "..."` in `config.toml`) from Wowhead's image server into `icons/`. That folder is not committed. Re-run it after adding keys; existing icons are kept. To use your own picture, drop a PNG named after the key label (`Last Stand` → `icons/last-stand.png`). Keys without an icon show their name on a color: red damage, orange AoE, green defensive, purple utility, grey navigation.
 
 ## Changing the layout
 

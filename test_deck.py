@@ -49,11 +49,11 @@ assert shown[-1] is pages["home"]
 
 # a held ability is released with its own combo even if the page changes mid-hold
 press("Prot Warrior")
-pager.on_key(0, True)  # Shield Block down
+pager.on_key(0, True)  # Demo Shout down
 press("Back")
 pager.on_key(0, False)
-shield_block = parse("ctrl+shift+1")
-assert sent == [(shield_block, True), (shield_block, False)], sent
+demo_shout = parse("ctrl+shift+1")
+assert sent == [(demo_shout, True), (demo_shout, False)], sent
 
 # AC5: no combo used twice within Utility + one class (Utility defaults included)
 for cls in ("prot", "frost"):

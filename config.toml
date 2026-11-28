@@ -48,16 +48,17 @@ utility = [
   { label = "Back", goto = "home" },
 ]
 
-# Protection Warrior combos. Sources: Icy Veins WoW Forever (Block+Slam),
-# RankedBoost WoW Forever Prot macros (Block+Revenge, Taunt+Sunder, Rage+Slam,
-# Oh No!, Fear), the rest written for this deck. Only off-GCD actions
-# (Shield Block, Bloodrage, Last Stand, trinkets) can share a press.
+# Protection Warrior situational keys. The rotation (Block+Slam, Block+Revenge,
+# Sunder, Taunt+Sunder, Interrupt, Rage+Slam) lives on the keyboard; see README.
+# Sources: RankedBoost WoW Forever Prot macros (Oh No!, Fear), the rest written
+# for this deck. Only off-GCD actions (Last Stand, trinkets) can share a press.
+# Thunder Clap needs Battle Stance: first press swaps stance, second claps.
 prot-1 = [
-  { label = "Block+Slam", send = "ctrl+shift+1", role = "damage", icon = "inv_shield_05", macro = "#showtooltip Shield Slam\n/cast Shield Block\n/cast Shield Slam" },
-  { label = "Block+Revenge", send = "ctrl+shift+2", role = "damage", icon = "ability_warrior_revenge", macro = "#showtooltip Revenge\n/startattack\n/cast [harm,nodead] Shield Block\n/cast [@target] Revenge" },
-  { label = "Taunt+Sunder", send = "ctrl+shift+3", role = "utility", icon = "spell_nature_reincarnation", macro = "#showtooltip Taunt\n/cast [stance:2,@target,harm,nodead] Taunt\n/cast [@target,harm,nodead] Sunder Armor" },
-  { label = "Rage+Slam", send = "ctrl+shift+4", role = "damage", icon = "ability_racial_bloodrage", macro = "#showtooltip Shield Slam\n/cast Bloodrage\n/cast [@target] Shield Slam" },
-  { label = "Interrupt", send = "ctrl+shift+5", role = "utility", icon = "ability_warrior_shieldbash", macro = "#showtooltip\n/cast [equipped:Shields] Shield Bash; Pummel" },
+  { label = "Demo Shout", send = "ctrl+shift+1", role = "defensive", icon = "ability_warrior_warcry" },
+  { label = "Battle Shout", send = "ctrl+shift+2", role = "utility", icon = "ability_warrior_battleshout" },
+  { label = "Thunder Clap", send = "ctrl+shift+3", role = "aoe", icon = "spell_nature_thunderclap", macro = "#showtooltip Thunder Clap\n/cast [stance:1] Thunder Clap; Battle Stance" },
+  { label = "Cleave", send = "ctrl+shift+4", role = "aoe", icon = "ability_warrior_cleave" },
+  { label = "Disarm", send = "ctrl+shift+5", role = "defensive", icon = "ability_warrior_disarm" },
   { label = "Mark+Charge", send = "ctrl+shift+6", role = "utility", icon = "ability_warrior_charge", macro = "#showtooltip Charge\n/run if GetRaidTargetIndex('target') ~= 8 then SetRaidTarget('target', 8) end\n/cast Charge" },
   { label = "Last Stand", send = "ctrl+shift+7", role = "defensive", icon = "spell_holy_ashestoashes" },
   { label = "Oh No!", send = "ctrl+shift+8", role = "defensive", icon = "ability_warrior_shieldwall", macro = "#showtooltip Shield Wall\n/cast Last Stand\n/cast Shield Wall" },
