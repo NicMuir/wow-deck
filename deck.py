@@ -252,9 +252,9 @@ def export_profile(pages, path=PROFILE):
                 key_image(FAKE_DECK, pages[name], i).resize((144, 144), Image.LANCZOS).save(png, "PNG")
                 z.writestr(f"{base}/Profiles/{ids[name]}/{image}", png.getvalue())
                 if "goto" in k:
-                    # ponytail: 0-based page index, like the SDK's switchToProfile; if jumps land one page off, this is why
+                    # PageIndex counts from 1, per three projects that read real exports (Deckly, Keyside, flightsim-on-linux)
                     act = elgato_action("com.elgato.streamdeck.page.goto", "com.elgato.streamdeck.page", "Pages", "Go to Page",
-                                        {"page": names.index(k["goto"])}, image)
+                                        {"PageIndex": names.index(k["goto"]) + 1}, image)
                 else:
                     try:
                         hotkey = elgato_hotkey(k["send"])

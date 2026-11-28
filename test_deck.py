@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
             a = actions[f"{i % 5},{i // 5}"]
             assert f"{base}/Profiles/{page_ids[names.index(m['Name'])]}/{a['States'][0]['Image']}" in files
             if "goto" in k:
-                assert names[a["Settings"]["page"]] == k["goto"], (m["Name"], k["label"])
+                assert names[a["Settings"]["PageIndex"] - 1] == k["goto"], (m["Name"], k["label"])
             else:
                 hk = a["Settings"]["Hotkeys"][0]
                 if k["send"] == "ctrl+shift+1":
